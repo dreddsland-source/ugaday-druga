@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Угадай друга 🎄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+:root{
+  --bg:#fbf6ec; --card:#ffffff; --text:#2b1d16; --muted:#7a6a5f; --border:#eadfcd;
+  --accent:#c0392b; --accent-2:#a93226; --ok:#2e8b57; --ok-bg:#e3f4ea; --chip:#f3ebde;
+  --shadow:0 6px 24px rgba(80,40,20,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1412; --card:#271d1a; --text:#f6ece1; --muted:#b8a697; --border:#3d2f2a;
+    --accent:#e0533f; --accent-2:#c94431; --ok:#4cc382; --ok-bg:#1d3a2a; --chip:#352823;
+    --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 16px) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+body.game .wrap{max-width:1100px}
+header{text-align:center;padding:8px 0 4px}
+header h1{margin:0;font-size:1.7rem}
+header p{margin:4px 0 0;color:var(--muted)}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.tabs a{padding:8px 18px;border-radius:999px;background:var(--chip);color:var(--text);text-decoration:none;font-weight:600}
+.tabs a.on{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{background:var(--chip);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:.93rem;margin:8px 0}
+.step{font-size:1.35rem;font-weight:800;margin:0 0 4px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 18px;font-weight:700}
+.primary{background:var(--accent);color:#fff;flex:1}
+.primary:hover{background:var(--accent-2)}
+.ghost{background:var(--chip);color:var(--text)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.saved{color:var(--ok);font-weight:700;min-height:1.4em}
+.err{color:var(--accent);font-weight:600;min-height:1.2em;margin-top:8px}
+.preview{max-width:100%;max-height:260px;border-radius:12px;margin-top:8px;display:block}
+.progress-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+.progress-row:last-child{border-bottom:0}
+.center{text-align:center}
+.big{font-size:2.4rem}
+.hidden{display:none!important}
+/* Game */
+body.game{font-size:20px}
+.lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lobby button{background:var(--card);color:var(--text);border:2px solid var(--border);padding:22px;font-size:1.3rem;text-align:left;box-shadow:var(--shadow)}
+.lobby button:not(:disabled):hover{border-color:var(--accent)}
+.lobby .cnt{display:block;color:var(--muted);font-weight:600;font-size:1rem;margin-top:6px}
+.gtitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gtitle h2{margin:0;font-size:1.6rem}
+.gtitle span{color:var(--muted);font-weight:700}
+.who{font-size:2rem;font-weight:800;margin:14px 0}
+.content{font-size:1.7rem;white-space:pre-wrap;margin:14px 0}
+.facts{display:grid;gap:12px;margin:14px 0;padding:0;list-style:none}
+.facts li{background:var(--chip);border-radius:14px;padding:16px 18px;font-size:1.45rem;border:3px solid transparent}
+.facts li.true{background:var(--ok-bg);border-color:var(--ok)}
+.facts li.dim{opacity:.5}
+.answer{background:var(--ok-bg);border:2px solid var(--ok);border-radius:16px;padding:16px;margin:14px 0;font-size:1.6rem}
+.answer b{color:var(--ok)}
+.gphoto{display:block;max-width:100%;max-height:62vh;object-fit:contain;margin:12px auto;border-radius:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{background:var(--chip);color:var(--text);border:2px solid var(--border);border-radius:999px;padding:10px 18px;font-size:1.15rem}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.score{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);margin:20px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:1.1rem}
+.score .p b{color:var(--accent)}
+.admin{border:2px dashed var(--accent)}
+.admin .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.small{font-size:.9rem;padding:8px 12px}
+.gear{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));opacity:.18;background:none;font-size:1.2rem;padding:6px}
+.gear:hover{opacity:.8}
+.danger{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎄 Угадай друга</h1>
+    <p id="subtitle">Рождественская игра для своих</p>
+  </header>
+  <nav class="tabs hidden" id="tabs">
+    <a href="#add" data-tab="add">Добавить</a>
+    <a href="#game" data-tab="game">Игра</a>
+  </nav>
+  <main id="app"></main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const ROUNDS = [
+  {kind:"costume", emoji:"🎭", title:"Кем я был на утреннике", anon:false, reveal:"Показать ответ"},
+  {kind:"facts",   emoji:"🕵️", title:"4 факта, 1 правда",      anon:false, reveal:"Показать ответ"},
+  {kind:"story",   emoji:"🙈", title:"Кринж из детства",       anon:true,  reveal:"Показать автора"},
+  {kind:"gift",    emoji:"🎁", title:"Худший подарок",         anon:true,  reveal:"Показать автора"},
+  {kind:"weird",   emoji:"📸", title:"Странное фото",          anon:true,  reveal:"Показать автора"},
+];
+const ANON_HINT = "Пиши без имён и без указания пола, чтобы никто не вычислил автора. Избегай форм вроде \"я пошёл/пошла\", лучше так: \"со мной случилось\", \"мне подарили\", \"у меня оказался\".";
+
+// ---------- helpers ----------
+const $app = document.getElementById("app");
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids){ if (k == null) continue; n.append(typeof k === "string" ? document.createTextNode(k) : k); }
+  return n;
+}
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+};
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function cleanName(s){ return (s||"").replace(/\s+/g," ").trim().slice(0,60); }
+function uuid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2)); }
+
+// ---------- backend ----------
+const CFG = window.GAME_CONFIG || {};
+const sb = (CFG.url && CFG.key && window.supabase) ? window.supabase.createClient(CFG.url, CFG.key, {auth:{persistSession:false}}) : null;
+function photoUrl(path){ return path ? sb.storage.from("photos").getPublicUrl(path).data.publicUrl : null; }
+
+async function compress(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const max = 1200, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(img, 0, 0, w, h);
+    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("toBlob")), "image/jpeg", 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function uploadPhoto(file){
+  const blob = await compress(file);
+  const path = uuid() + ".jpg";
+  const { error } = await sb.storage.from("photos").upload(path, blob, {contentType:"image/jpeg", upsert:false});
+  if (error) throw error;
+  return path;
+}
+
+// ---------- routing ----------
+function route(){
+  const h = location.hash.replace("#","");
+  const tabs = document.getElementById("tabs");
+  document.body.classList.toggle("game", h === "game");
+  stopPolling();
+  if (!sb){ renderNoConfig(); return; }
+  if (h === "add"){ tabs.classList.add("hidden"); renderAdd(); }
+  else if (h === "game"){ tabs.classList.add("hidden"); renderGame(); }
+  else {
+    tabs.classList.remove("hidden");
+    tabs.querySelectorAll("a").forEach(a => a.classList.remove("on"));
+    renderAdd();
+    tabs.querySelector('[data-tab="add"]').classList.add("on");
+  }
+}
+window.addEventListener("hashchange", route);
+function renderNoConfig(){
+  $app.replaceChildren(el("div",{class:"card center"},
+    el("p",{class:"big",text:"🛠️"}),
+    el("p",{text:"База ещё не подключена. Организатору: заполни config.js (адрес и ключ Supabase)."})));
+}
+
+// ================= ADD MODE =================
+let addStep = 0;
+function renderAdd(){
+  document.getElementById("subtitle").textContent = "Заполни ответы тайно, никто их не увидит до игры 🤫";
+  const nameInp = el("input",{type:"text",id:"name",maxlength:"60",placeholder:"Например, Оля",autocomplete:"given-name",value:store.get("ugd_name")||""});
+  nameInp.addEventListener("input", () => store.set("ugd_name", cleanName(nameInp.value)));
+  const nameCard = el("div",{class:"card"}, el("label",{for:"name",text:"Сначала напиши своё имя"}), nameInp);
+  const stepBox = el("div",{class:"card",id:"stepBox"});
+  const progBox = el("div",{class:"card",id:"progBox"}, el("b",{text:"Кто сколько раундов заполнил"}), el("div",{id:"progList",class:"hint",text:"Загружаю…"}));
+  $app.replaceChildren(nameCard, stepBox, progBox);
+  renderStep(stepBox, "");
+  loadProgress();
+}
+function field(label, node, hint){ return el("div",null, label ? el("label",{text:label}) : null, hint ? el("div",{class:"hint",text:hint}) : null, node); }
+function photoField(label, required){
+  const inp = el("input",{type:"file",accept:"image/*"});
+  const prev = el("img",{class:"preview hidden",alt:""});
+  inp.addEventListener("change", () => {
+    const f = inp.files && inp.files[0];
+    if (f){ prev.src = URL.createObjectURL(f); prev.classList.remove("hidden"); } else prev.classList.add("hidden");
+  });
+  return {inp, node: el("div",null, el("label",{text:label + (required ? "" : " (необязательно)")}), inp, prev)};
+}
+function renderStep(box, savedMsg){
+  if (addStep >= ROUNDS.length){
+    box.replaceChildren(
+      el("div",{class:"center"},
+        el("p",{class:"big",text:"🎄"}),
+        el("p",{class:"step",text:"Спасибо, всё сохранено! 🎄"}),
+        el("p",{class:"hint",text:"Увидимся на вечере. Ответы спрятаны до игры."}),
+        el("div",{class:"btns"}, el("button",{class:"primary",text:"Добавить ещё",onclick:()=>{ addStep=0; renderStep(box,""); window.scrollTo({top:0,behavior:"smooth"}); }}))));
+    return;
+  }
+  const r = ROUNDS[addStep];
+  const fields = el("div");
+  let getData;
+  if (r.kind === "costume"){
+    const t = el("input",{type:"text",maxlength:"200",placeholder:"снежинка, заяц, Баба-яга…"});
+    const ph = photoField("Фото в костюме", false);
+    fields.append(field("Кем ты был(а) на утреннике?", t), ph.node);
+    getData = () => ({ok: !!t.value.trim(), err:"Напиши, кем ты был(а).", text:t.value.trim(), file: ph.inp.files[0]});
+  } else if (r.kind === "facts"){
+    const labels = ["✅ Правдивый факт","❌ Выдумка 1","❌ Выдумка 2","❌ Выдумка 3"];
+    const inps = labels.map(() => el("input",{type:"text",maxlength:"300"}));
+    fields.append(el("div",{class:"hint",text:"Делай выдумки правдоподобными, чтобы правду было не отличить 😉"}));
+    labels.forEach((l,i) => fields.append(field(l, inps[i])));
+    getData = () => { const f = inps.map(i => i.value.trim()); return {ok: f.every(Boolean), err:"Заполни все 4 факта.", facts:f}; };
+  } else if (r.kind === "story" || r.kind === "gift"){
+    const isStory = r.kind === "story";
+    const t = el("textarea",{maxlength:"3000",placeholder: isStory ? "Со мной случилось…" : "Мне подарили…"});
+    fields.append(field(isStory ? "Смешная или кринжовая история из детства, о которой мало кто знает" : "Худший подарок, который получали или дарили, и что с ним стало", t, ANON_HINT));
+    getData = () => ({ok: !!t.value.trim(), err:"Напиши историю.", text:t.value.trim()});
+  } else {
+    const ph = photoField("Одно странное фото из галереи", true);
+    const cap = el("input",{type:"text",maxlength:"500",placeholder:"Подпись (необязательно)"});
+    fields.append(el("div",{class:"hint",text:"Фото покажут анонимно, а подпись откроется вместе с автором."}), ph.node, field("Подпись (необязательно)", cap));
+    getData = () => ({ok: !!(ph.inp.files && ph.inp.files[0]), err:"Выбери фото, в этом раунде оно обязательно.", file: ph.inp.files[0], caption: cap.value.trim()});
+  }
+  const err = el("div",{class:"err"});
+  const last = addStep === ROUNDS.length - 1;
+  const sendBtn = el("button",{class:"primary",text: last ? "Отправить и закончить ✅" : "Отправить и дальше →"});
+  const skipBtn = el("button",{class:"ghost",text:"Пропустить"});
+  const next = (msg) => { addStep++; renderStep(box, msg); window.scrollTo({top:0,behavior:"smooth"}); };
+  skipBtn.onclick = () => next("");
+  sendBtn.onclick = async () => {
+    err.textContent = "";
+    const name = cleanName(document.getElementById("name").value);
+    if (!name){ err.textContent = "Сначала напиши своё имя вверху."; document.getElementById("name").focus(); return; }
+    const d = getData();
+    if (!d.ok){ err.textContent = d.err; return; }
+    sendBtn.disabled = skipBtn.disabled = true; sendBtn.textContent = "Сохраняю…";
+    try{
+      const row = {author:name, kind:r.kind};
+      if (d.text) row.text = d.text;
+      if (d.facts) row.facts = d.facts;
+      if (d.caption) row.caption = d.caption;
+      if (d.file) row.photo = await uploadPhoto(d.file);
+      const { error } = await sb.from("entries").insert(row);
+      if (error) throw error;
+      store.set("ugd_name", name);
+      loadProgress();
+      next("Сохранено ✅");
+    } catch(e){
+      console.error(e);
+      err.textContent = "Не получилось сохранить. Проверь интернет и попробуй ещё раз.";
+      sendBtn.disabled = skipBtn.disabled = false; sendBtn.textContent = last ? "Отправить и закончить ✅" : "Отправить и дальше →";
+    }
+  };
+  box.replaceChildren(
+    el("div",{class:"saved",text:savedMsg||""}),
+    el("p",{class:"step",text:`Шаг ${addStep+1} из ${ROUNDS.length}, ${r.emoji} ${r.title}`}),
+    fields, err, el("div",{class:"btns"}, sendBtn, skipBtn));
+}
+async function loadProgress(){
+  const list = document.getElementById("progList"); if (!list) return;
+  const { data, error } = await sb.rpc("get_progress");
+  if (error){ list.textContent = "Не удалось загрузить."; return; }
+  if (!data.length){ list.textContent = "Пока никто не заполнил. Будь первым! ✨"; return; }
+  list.replaceChildren(...data.map(p => el("div",{class:"progress-row"}, el("span",{text:p.author}), el("b",{text:`${p.rounds}/5`}))));
+}
+
+// ================= GAME MODE =================
+const G = { pin:null, entries:[], scores:{}, admin:false, queue:[], idx:0, round:null, revealed:false, guessed:new Set(), factOrder:null };
+let pollTimer = null;
+function stopPolling(){ if (pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+function players(){ return [...new Set(G.entries.map(e => e.author))]; }
+
+async function fetchEntries(){
+  const { data, error } = await sb.rpc("get_entries", {p_pin: G.pin});
+  if (error) throw error;
+  G.entries = data || [];
+  for (const p of players()) if (!(p in G.scores)) G.scores[p] = 0;
+}
+function renderGame(){
+  document.getElementById("subtitle").textContent = "Угадываем все вместе 🎅";
+  G.pin = store.get("ugd_pin");
+  if (!G.pin) return renderPin("");
+  fetchEntries().then(renderLobby).catch(() => { store.del("ugd_pin"); renderPin("Неверный PIN или нет связи с базой."); });
+}
+function renderPin(msg){
+  const inp = el("input",{type:"password",placeholder:"PIN организатора",autocomplete:"off"});
+  const go = async () => { G.pin = inp.value.trim(); store.set("ugd_pin", G.pin); renderGame(); };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  $app.replaceChildren(el("div",{class:"card center"},
+    el("p",{class:"big",text:"🔒"}),
+    el("p",{text:"Режим игры только для организатора, чтобы никто не подсмотрел ответы."}),
+    inp, el("div",{class:"err",text:msg}), el("div",{class:"btns"}, el("button",{class:"primary",text:"Войти",onclick:go}))));
+  inp.focus();
+}
+function scoreBar(){
+  const ps = Object.entries(G.scores).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+  if (!ps.length) return el("div",{class:"score",text:"Пока нет игроков"});
+  return el("div",{class:"score"}, el("span",{text:"🏆"}), ...ps.map(([n,s]) => el("span",{class:"p"}, n + " ", el("b",{text:String(s)}))));
+}
+function gearBtn(){ return el("button",{class:"gear",title:"Режим организатора",text:"⚙️",onclick:()=>{ G.admin = !G.admin; G.round ? renderCard() : renderLobby(); }}); }
+
+function renderLobby(){
+  G.round = null;
+  const grid = el("div",{class:"lobby"}, ...ROUNDS.map(r => {
+    const n = G.entries.filter(e => e.kind === r.kind).length;
+    return el("button",{disabled: n === 0, onclick: () => startRound(r)}, `${r.emoji} ${r.title}`, el("span",{class:"cnt",text:`Записей: ${n}`}));
+  }));
+  const kids = [gearBtn(), el("h2",{class:"center",text:"Выбирайте раунд"}), grid];
+  if (G.admin) kids.push(adminPanel());
+  kids.push(scoreBar());
+  $app.replaceChildren(...kids);
+  stopPolling();
+  pollTimer = setInterval(async () => { if (G.round) return; try { await fetchEntries(); if (!G.round) renderLobby(); } catch(e){} }, 5000);
+}
+function adminPanel(){
+  const ps = players();
+  return el("div",{class:"card admin"},
+    el("b",{text:"🛠️ Режим организатора"}),
+    el("p",{class:"hint",text:"Удаление необратимо. Фото остаются в хранилище, но в игре больше не появятся."}),
+    ...ps.map(p => el("div",{class:"row"},
+      el("span",{text:`${p} (${G.entries.filter(e=>e.author===p).length})`}),
+      el("button",{class:"small danger",text:"Удалить все записи",onclick:()=>delAuthor(p)}))),
+    ps.length ? null : el("p",{text:"Записей нет."}),
+    el("div",{class:"btns"},
+      el("button",{class:"small ghost",text:"Обнулить счёт",onclick:()=>{ for (const k in G.scores) G.scores[k]=0; renderLobby(); }}),
+      el("button",{class:"small ghost",text:"Сменить PIN на этом устройстве",onclick:()=>{ store.del("ugd_pin"); stopPolling(); renderPin(""); }})));
+}
+async function delEntry(id){
+  if (!confirm("Удалить эту запись?")) return;
+  const { error } = await sb.rpc("delete_entry", {p_pin:G.pin, p_id:id});
+  if (error) return alert("Не удалось удалить.");
+  await fetchEntries();
+  G.queue = G.queue.filter(e => e.id !== id);
+  if (G.round){ if (G.idx >= G.queue.length) renderRoundEnd(); else { resetCardState(); renderCard(); } } else renderLobby();
+}
+async function delAuthor(name){
+  if (!confirm(`Удалить ВСЕ записи «${name}»?`)) return;
+  const { error } = await sb.rpc("delete_author", {p_pin:G.pin, p_author:name});
+  if (error) return alert("Не удалось удалить.");
+  delete G.scores[name];
+  await fetchEntries();
+  G.queue = G.queue.filter(e => e.author !== name);
+  if (G.round){ if (G.idx >= G.queue.length) renderRoundEnd(); else { resetCardState(); renderCard(); } } else renderLobby();
+}
+// Перемешать так, чтобы один автор по возможности не шёл подряд
+function spreadShuffle(list){
+  let best = shuffle(list), bestBad = Infinity;
+  for (let t=0; t<200; t++){
+    const s = shuffle(list); let bad = 0;
+    for (let i=1;i<s.length;i++) if (s[i].author === s[i-1].author) bad++;
+    if (bad < bestBad){ best = s; bestBad = bad; if (!bad) break; }
+  }
+  return best;
+}
+function resetCardState(){ G.revealed = false; G.guessed = new Set(); G.factOrder = null; }
+function startRound(r){
+  stopPolling();
+  G.round = r; G.idx = 0;
+  G.queue = spreadShuffle(G.entries.filter(e => e.kind === r.kind));
+  resetCardState(); renderCard();
+}
+function renderCard(){
+  const r = G.round, e = G.queue[G.idx];
+  const body = el("div",{class:"card"});
+  body.append(el("div",{class:"gtitle"}, el("h2",{text:`${r.emoji} ${r.title}`}), el("span",{text:`${G.idx+1} из ${G.queue.length}`})));
+  if (!r.anon) body.append(el("div",{class:"who",text:`🎤 ${e.author}`}));
+
+  if (r.kind === "costume"){
+    body.append(el("div",{class:"content",text:"Кем был(а) на утреннике? 🤔"}));
+    if (G.revealed){
+      body.append(el("div",{class:"answer"}, "Костюм: ", el("b",{text:e.text||""})));
+      if (e.photo) body.append(el("img",{class:"gphoto",src:photoUrl(e.photo),alt:""}));
+    }
+  } else if (r.kind === "facts"){
+    if (!G.factOrder) G.factOrder = shuffle([0,1,2,3]);   // перемешивается при каждом показе карточки
+    const facts = e.facts || [];
+    body.append(el("ul",{class:"facts"}, ...G.factOrder.map((i,n) => el("li",{class: G.revealed ? (i===0 ? "true" : "dim") : null,
+      text:`${n+1}. ${facts[i]||""}${G.revealed && i===0 ? "  ✅" : ""}`}))));
+  } else if (r.kind === "story" || r.kind === "gift"){
+    body.append(el("div",{class:"content",text:e.text||""}));
+  } else {
+    if (e.photo) body.append(el("img",{class:"gphoto",src:photoUrl(e.photo),alt:""}));
+  }
+  if (r.anon && G.revealed){
+    body.append(el("div",{class:"answer"}, "Это ", el("b",{text:e.author}), "!",
+      (r.kind === "weird" && e.caption) ? el("div",{text:`«${e.caption}»`,style:"margin-top:8px"}) : null));
+  }
+
+  if (!G.revealed){
+    body.append(el("div",{class:"btns"}, el("button",{class:"primary",text:r.reveal,onclick:()=>{ G.revealed = true; renderCard(); }})));
+  } else {
+    const others = players().filter(p => p !== e.author);
+    body.append(el("label",{text:"Кто угадал?"}),
+      el("div",{class:"chips"}, ...others.map(p => el("button",{class:"chip" + (G.guessed.has(p) ? " on" : ""),text:p,
+        onclick:()=>{ G.guessed.has(p) ? G.guessed.delete(p) : G.guessed.add(p); renderCard(); }}))),
+      el("div",{class:"btns"}, el("button",{class:"primary",text:"Начислить очки и дальше",onclick:()=>award(e, others)})));
+  }
+  if (G.admin){
+    body.append(el("div",{class:"btns"},
+      el("button",{class:"small danger",text:"🗑 Удалить запись",onclick:()=>delEntry(e.id)}),
+      el("button",{class:"small danger",text:`🗑 Удалить все записи «${e.author}»`,onclick:()=>delAuthor(e.author)})));
+  }
+  $app.replaceChildren(gearBtn(), body,
+    el("div",{class:"btns"}, el("button",{class:"ghost small",text:"← В лобби",onclick:()=>{ G.round=null; renderLobby(); }})),
+    scoreBar());
+}
+function award(e, others){
+  for (const p of G.guessed) G.scores[p] = (G.scores[p]||0) + 1;
+  if (G.round.kind === "facts"){
+    const fooled = others.filter(p => !G.guessed.has(p)).length;
+    G.scores[e.author] = (G.scores[e.author]||0) + fooled;
+  }
+  G.idx++;
+  if (G.idx >= G.queue.length) return renderRoundEnd();
+  resetCardState(); renderCard(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderRoundEnd(){
+  $app.replaceChildren(gearBtn(), el("div",{class:"card center"},
+    el("p",{class:"big",text:"🎉"}),
+    el("h2",{text:"Раунд закончен! 🎉"}),
+    el("div",{class:"btns"}, el("button",{class:"primary",text:"Вернуться в лобби",onclick:()=>{ G.round=null; fetchEntries().catch(()=>{}).finally(renderLobby); }}))),
+    scoreBar());
+}
+
+route();
+</script>
+</body>
+</html>

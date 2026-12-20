@@ -1,7 +1,5 @@
-// Данные проекта Supabase: Project Settings -> API (или Connect).
-// url: https://xxxx.supabase.co
-// key: publishable key (sb_publishable_...) или anon public key. Он публичный по задумке, это нормально.
+// Данные проекта Supabase. Ключ publishable публичный по задумке, это нормально.
 window.GAME_CONFIG = {
-  url: "",
-  key: ""
+  url: "https://smsnaupdovxlgnvnqymr.supabase.co",
+  key: "sb_publishable_hMAcbe9ufh7QOTTATuuLAw_diqFfbuf"
 };

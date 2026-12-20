@@ -14,6 +14,8 @@ create table if not exists public.entries (
   caption text check (caption is null or char_length(caption) <= 500)
 );
 alter table public.entries enable row level security;
+revoke all on public.entries from anon, authenticated;
+grant insert on public.entries to anon, authenticated;
 
 -- Друзья могут только ДОБАВЛЯТЬ. Читать таблицу напрямую нельзя никому без PIN.
 drop policy if exists "anon can insert" on public.entries;
@@ -24,7 +26,7 @@ create policy "anon can insert" on public.entries
 create table if not exists public.game_admin (pin text not null);
 alter table public.game_admin enable row level security;   -- без политик: снаружи не читается
 delete from public.game_admin;
-insert into public.game_admin (pin) values ('ПОМЕНЯЙ_МЕНЯ');   -- <-- твой PIN
+insert into public.game_admin (pin) values ('7777777');   -- <-- твой PIN
 
 create or replace function public._check_pin(p_pin text) returns void
 language plpgsql security definer set search_path = public as $$
